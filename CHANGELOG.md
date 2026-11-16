@@ -3,6 +3,13 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Android second display: `InputEventScreenDrag.relative` was always zero, so drag-to-aim or drag-to-scroll did
+  nothing on that screen.
+
 ## [0.2.0] - 2026-11-16
 
 First tagged release.
