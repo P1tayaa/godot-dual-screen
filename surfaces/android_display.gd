@@ -24,6 +24,8 @@ var _screen: DualScene.Screen = DualScene.Screen.BOTTOM
 var _dirty: bool = true
 var _gl_handle: int = 0
 var _opened_size: Vector2i = Vector2i.ZERO
+## Last position of each finger on the second display, so a drag gets its relative motion.
+var _last_touch: Dictionary[int, Vector2] = {}
 
 
 ## True on Android with the plugin exported and a second display connected.
@@ -124,17 +126,23 @@ func _on_second_touch(action: int, index: int, x: float, y: float) -> void:
 	if _scene == null or not is_instance_valid(_scene):
 		return
 	var event: InputEvent
+	var at: Vector2 = Vector2(x, y)
 	if action == TOUCH_MOVE:
 		var drag: InputEventScreenDrag = InputEventScreenDrag.new()
 		drag.index = index
-		drag.position = Vector2(x, y)
+		drag.position = at
+		drag.relative = at - _last_touch.get(index, at)
 		event = drag
 	else:
 		var touch: InputEventScreenTouch = InputEventScreenTouch.new()
 		touch.index = index
 		touch.pressed = action == TOUCH_DOWN
-		touch.position = Vector2(x, y)
+		touch.position = at
 		event = touch
+	if action == TOUCH_UP:
+		_last_touch.erase(index)
+	else:
+		_last_touch[index] = at
 	var target: SubViewport = _scene.viewport(_screen)
 	target.push_input(ScreenPresenter._to_scene_space(event, target, Vector2.ZERO), true)
 	_scene.request_redraw(_screen)
